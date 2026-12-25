@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amar Puzzle</title>
+<meta name="claude:search" content="Amar Puzzle is an arrow puzzle game with tap sounds. Tap tangled arrows in the right order to slide them off the board. It has 1000 levels, five or more hearts, zoom and hints, on a teal board with coloured paths.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--bg:#dcefea;--board:#f7fffc;--ink:#10393b;--bad:#d6284b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2628;--board:#143436;--ink:#e4f6f1;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d2628;--board:#143436;--ink:#e4f6f1;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo Da 2",sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px;gap:10px}
+header{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:21px;font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#lives{font-size:22px;color:var(--bad);letter-spacing:2px}
+main{flex:1;min-height:0;width:100%;max-width:480px;display:flex;overflow:auto}
+canvas{background:var(--board);border-radius:14px;touch-action:manipulation;margin:auto;flex:none}
+#msg{min-height:26px;margin:0;text-align:center}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;color:var(--board);background:var(--ink);border:0;border-radius:14px;padding:8px 13px;cursor:pointer}
+:root{--a:#fde2ff;--b:#cfe4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--a:#2b1055;--b:#090a1f}}
+:root[data-theme="dark"]{--a:#2b1055;--b:#090a1f}
+body{background:linear-gradient(160deg,var(--a),var(--b))}
+#lives{color:#ff4d79}
+canvas{background:radial-gradient(circle at 50% 40%,#2a2260,#100c2b);border:2px solid #8b6cff;box-shadow:0 0 24px #7c3aed66}
+button{color:#fff;background:linear-gradient(135deg,#c02668,#6d28d9);border-radius:99px;box-shadow:0 3px 0 #3b1178}
+button:active{transform:translateY(2px);box-shadow:none}
+#next{background:#ffd166;color:#2b1055}
+#track{width:100%;max-width:480px;height:8px;flex:none;border-radius:9px;background:#8b6cff33;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#4cc9f0,#80ed99,#ffd166)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;max-width:480px;flex:none;padding:10px 8px 8px;border-radius:28px;background:linear-gradient(160deg,#2c2266,#150f36);border:1px solid #8b6cff88;box-shadow:0 8px 24px #3b117855,inset 0 1px 0 #ffffff2e}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;background:none;box-shadow:none;border-radius:16px;font-size:13px;white-space:nowrap;color:#fff}
+nav button::before{content:"";width:46px;height:46px;border-radius:17px;background:var(--i) center/26px no-repeat,linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 4px 0 #0006,inset 0 2px 0 #fff6;transition:transform .12s}
+nav button:active{transform:none}
+nav button:active::before{transform:translateY(4px) scale(.94);box-shadow:inset 0 2px 0 #fff6}
+nav button:focus-visible{outline:2px solid #ffd166}
+nav button[hidden]{display:none}
+#hint{--c1:#ffb703;--c2:#e8590c;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 18h6M10 22h4M8.5 14.5a6 6 0 1 1 7 0L15 17H9z'/%3E%3C/svg%3E")}
+#zoom{--c1:#22b8cf;--c2:#1864ab;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6M7 10h6M10 7v6'/%3E%3C/svg%3E")}
+#grid{--c1:#40c057;--c2:#087f5b;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 3v18M15 3v18M3 9h18M3 15h18'/%3E%3C/svg%3E")}
+#retry{--c1:#f06595;--c2:#c2255c;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 3-6.2M4 3v4h4'/%3E%3C/svg%3E")}
+#sound{--c1:#9775fa;--c2:#5f3dc4;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E")}
+nav #next{grid-column:1/-1;order:-1;padding:8px;margin-bottom:6px;font-size:17px;background:linear-gradient(90deg,#ffd166,#ff924c);color:#2b1055}
+nav #next::before{display:none}
+#pop{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:42px;font-weight:800;color:#ffd166;text-shadow:0 3px 0 #6d28d9,0 0 18px #000;opacity:0;pointer-events:none}
+#pop.go{animation:pop 1s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+@media (prefers-reduced-motion:reduce){#pop.go{animation-name:fade}}
+@keyframes fade{20%,70%{opacity:1}}
+#map{width:min(94vw,460px);height:85%;padding:12px;border:2px solid #8b6cff;border-radius:24px;background:#1b1445;color:#fff}
+#map[open]{display:flex;flex-direction:column;gap:10px}
+#map::backdrop{background:#0009}
+#mapHead{display:flex;justify-content:space-between;align-items:center}
+#tiles{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px;align-content:start;padding:4px}
+#tiles button{padding:0;height:52px;border-radius:16px}
+#tiles button.done{background:linear-gradient(135deg,#2f9e44,#087f5b)}
+#tiles button.now{background:#ffd166;color:#2b1055}
+#tiles button:disabled{background:#332c63;color:#a49dce;box-shadow:none;cursor:default;font-size:13px}
+#levels{--c1:#ffd43b;--c2:#d9480f;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z'/%3E%3C/svg%3E")}
+#ad{flex:none;width:320px;height:50px;border:1px dashed #8b6cff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.7}
+nav #revive{grid-column:1/-1;order:-1;padding:8px;margin-bottom:6px;font-size:16px;background:#80ed99;color:#10393b}
+nav #revive::before{display:none}
+</style></head><body>
+<header><h1><svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2 60 17v30L32 62 4 47V17Z" fill="#2a1b5e"/><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 49V28L32 17l13 11v21" stroke="#ffc145"/><path d="M19 39h20" stroke="#ff5d73"/></g><path d="M32 7 41 20H23Z" fill="#ffc145"/><path d="M48 39 37 32v14Z" fill="#ff5d73"/></svg>Amar Puzzle</h1><b id="level"></b><span id="lives"></span></header>
+<div id="track" aria-hidden="true"><div id="bar"></div></div>
+<main><canvas id="c"></canvas></main>
+<p id="msg" aria-live="polite"></p>
+<nav><button id="levels">Levels</button><button id="hint"></button><button id="zoom">Zoom</button><button id="grid">Grid</button><button id="retry">Restart</button><button id="sound">Sound on</button><button id="next" hidden>Next level ▶</button><button id="revive" hidden>Watch ad: +1 heart</button></nav>
+<div id="ad">Ad space</div>
+<dialog id="map"><div id="mapHead"><b>Levels</b><button id="close">Close</button></div><div id="tiles"></div></dialog>
+<div id="pop" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const DIR=[[1,0],[0,1],[-1,0],[0,-1]],COL=['#ff5d8f','#4cc9f0','#80ed99','#c77dff','#ffd166','#ff924c','#5eead4'];
+let combo=0,lastTap=0,maxLives=3,total=1,sparks=[],zoom=1,level=1,N,arrows,lives,hints,showGrid=false,cell=20,hintA=null,over='';
+try{level=+localStorage.getItem('tirjot')||1}catch(e){}
+level=Math.min(level,1000);
+let unlocked=level;try{unlocked=Math.max(level,+localStorage.getItem('tirjot-max')||1)}catch(e){}
+
+function make(lv){
+ let s=lv*9973+7;const rnd=()=>(s=(s*48271)%2147483647)/2147483647;
+ N=Math.min(16+Math.floor(Math.sqrt(lv-1)*1.1),50);
+ const shape=lv%4;if(lv>2&&shape>1)N=Math.round(N*(shape==2?1.1:1.2)); // cut-out shapes get a bigger grid
+ const m=(N-1)/2;
+ const inside=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return false;if(lv<3||shape<2)return true;
+  const a=(x-m)/(m+.5),b=(y-m)/(m+.5);return shape==2?a*a+b*b<=1.15:Math.abs(a)+Math.abs(b)<=1.35};
+ const used=new Set(),out=[],key=(x,y)=>x+','+y;
+ // fill from the centre outwards so the board packs tightly and stays solvable
+ const cand=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)cand.push([x,y,Math.hypot(x-m,y-m)+rnd()*N*.25]);
+ cand.sort((a,b)=>a[2]-b[2]);
+ for(let pass=0;pass<3;pass++)for(const [x,y] of cand){
+  const o=Math.floor(rnd()*4),ds=[0,1,2,3].map(i=>(o+i)%4),far=[N-1-x,N-1-y,x,y];
+  if(rnd()<lv/600)ds.sort((a,b)=>far[b]-far[a]); // long exit paths get blocked more often
+  for(const d of ds){
+  const [dx,dy]=DIR[d];
+  if(!inside(x,y)||used.has(key(x,y)))continue;
+  const ray=new Set();let free=true;
+  for(let i=1;i<N;i++){const k=key(x+dx*i,y+dy*i);ray.add(k);if(used.has(k)){free=false;break}}
+  if(!free)continue;
+  const ok=(a,b)=>inside(a,b)&&!used.has(key(a,b))&&!ray.has(key(a,b))&&!body.some(p=>p[0]==a&&p[1]==b);
+  const body=[[x,y]];if(!ok(x-dx,y-dy))continue;body.push([x-dx,y-dy]);
+  const len=2+Math.floor(rnd()*(4+Math.min(lv/60,8)));let last=[-dx,-dy];
+  while(body.length<len){
+   const [a,b]=body[body.length-1];
+   let c=DIR.filter(([i,j])=>ok(a+i,b+j));if(!c.length)break;
+   const straight=c.find(v=>v[0]==last[0]&&v[1]==last[1]);
+   last=straight&&rnd()<.5?straight:c[Math.floor(rnd()*c.length)];
+   body.push([a+last[0],b+last[1]]);
+  }
+  body.forEach(p=>used.add(key(...p)));
+  out.push({pts:body.reverse(),d,color:COL[out.length%COL.length],t:0,bad:0});
+ }}
+ return out;
+}
+// an arrow can leave only if nothing sits straight ahead of its head
+function blocked(a){
+ const [hx,hy]=a.pts[a.pts.length-1],[dx,dy]=DIR[a.d];
+ for(let i=1;i<N;i++)if(arrows.some(b=>b!==a&&!b.t&&b.pts.some(p=>p[0]==hx+dx*i&&p[1]==hy+dy*i)))return true;
+ return false;
+}
+function start(){arrows=make(level);total=arrows.length;sparks=[];maxLives=Math.min(8,3+Math.floor((level-1)/50));lives=maxLives;hints=3;hintA=null;over='';combo=0;$('next').hidden=true;$('revive').hidden=true;$('msg').textContent='Tap an arrow whose path ahead is clear.';hud()}
+function hud(){$('level').textContent='Level '+level+'/1000';$('lives').textContent=maxLives>4?'♥ × '+lives:'♥'.repeat(lives)+'♡'.repeat(maxLives-lives);$('hint').textContent=hints?'Hint '+hints:'Free hint'}
+function resize(){const r=document.querySelector('main').getBoundingClientRect(),s=Math.max(240,Math.min(r.width,r.height))*zoom,q=Math.min(devicePixelRatio||1,4096/s);
+ cv.style.width=cv.style.height=s+'px';cv.width=cv.height=s*q;g.setTransform(q,0,0,q,0,0);cell=s/(N+1)}
+function draw(now){
+ const S=(N+1)*cell;g.clearRect(0,0,S,S);
+ if(showGrid){g.fillStyle='#7aa8a4';for(let x=1;x<=N;x++)for(let y=1;y<=N;y++)g.fillRect(x*cell-1,y*cell-1,2,2)}
+ for(const a of arrows){
+  let pts=a.pts.map(p=>[(p[0]+1)*cell,(p[1]+1)*cell]);const [dx,dy]=DIR[a.d];
+  if(a.t){ // slide along own track, then off the board
+   let move=(now-a.t)/1000*cell*30;
+   const h=pts[pts.length-1];pts.push([h[0]+dx*move,h[1]+dy*move]);
+   while(move>0&&pts.length>1){const [p,q]=pts,L=Math.hypot(q[0]-p[0],q[1]-p[1]);
+    if(L<=move){pts.shift();move-=L}else{pts[0]=[p[0]+(q[0]-p[0])*move/L,p[1]+(q[1]-p[1])*move/L];move=0}}
+   if(pts.some(p=>p[0]<-cell||p[1]<-cell||p[0]>S+cell||p[1]>S+cell)&&(pts[0][0]<0||pts[0][1]<0||pts[0][0]>S||pts[0][1]>S))a.gone=true;
+  }
+  const red=now<a.bad,h=pts[pts.length-1],r=cell*.34;
+  g.strokeStyle=g.fillStyle=red?'#d6284b':a.color;g.lineCap=g.lineJoin='round';
+  g.lineWidth=cell*(a===hintA?.5:.23);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();
+  g.beginPath();g.moveTo(h[0]+dx*r*1.2,h[1]+dy*r*1.2);g.lineTo(h[0]-dy*r,h[1]+dx*r);g.lineTo(h[0]+dy*r,h[1]-dx*r);g.fill();
+ }
+ sparks=sparks.filter(p=>now-p.t<450);
+ for(const p of sparks){const k=(now-p.t)/450;g.globalAlpha=Math.max(0,1-k);
+  if(p.ring){g.strokeStyle=p.c;g.lineWidth=4*(1-k)+1;g.beginPath();g.arc(p.x,p.y,Math.max(0,p.ring*k*2),0,7);g.stroke();continue}
+  g.fillStyle=p.c;g.beginPath();g.arc(p.x+p.vx*k,p.y+p.vy*k,3*(1-k)+1,0,7);g.fill()}g.globalAlpha=1;
+ arrows=arrows.filter(a=>!a.gone);$('bar').style.width=100*(1-arrows.length/total)+'%';
+ if(!arrows.length&&!over){over='win';unlocked=Math.max(unlocked,Math.min(level+1,1000));try{localStorage.setItem('tirjot-max',unlocked)}catch(_){}pop(lives==maxLives?'★★★':lives>1?'★★☆':'★☆☆');for(let i=0;i<90;i++)sparks.push({x:S/2,y:S/2,vx:(Math.random()-.5)*S,vy:(Math.random()-.5)*S,c:COL[i%COL.length],t:now});$('msg').textContent=level<1000?'Level complete!':'You finished all 1000 levels!';$('next').textContent=level<1000?'Next level ▶':'Play again';$('next').hidden=false}
+ requestAnimationFrame(draw);
+}
+cv.onclick=e=>{
+ if(over){if(over=='lose'){start();resize()}return}
+ const x=e.offsetX/cell-1,y=e.offsetY/cell-1;let best=null,bd=.8;
+ for(const a of arrows){if(a.t)continue;a.pts.forEach((p,i)=>{const q=a.pts[i+1]||p,vx=q[0]-p[0],vy=q[1]-p[1];
+  const k=Math.max(0,Math.min(1,(x-p[0])*vx+(y-p[1])*vy)),d=Math.hypot(x-p[0]-vx*k,y-p[1]-vy*k);if(d<bd){bd=d;best=a}})}
+ if(!best)return;
+ if(blocked(best)){combo=0;navigator.vibrate&&navigator.vibrate(120);sfx(false);best.bad=performance.now()+500;lives--;$('msg').textContent='Path is blocked!';
+  if(!lives){over='lose';$('revive').hidden=false;$('msg').textContent='Out of hearts. Tap the board to retry.'}}
+ else{combo=performance.now()-lastTap<3000?combo+1:1;lastTap=performance.now();navigator.vibrate&&navigator.vibrate(15);sfx(true);best.t=performance.now();const h=best.pts[best.pts.length-1];for(let i=0;i<12;i++)sparks.push({x:(h[0]+1)*cell,y:(h[1]+1)*cell,vx:Math.cos(i*.52)*28,vy:Math.sin(i*.52)*28,c:best.color,t:best.t});
+  for(let i=0;i<Math.min(combo,4);i++)sparks.push({ring:14+i*13,x:(h[0]+1)*cell,y:(h[1]+1)*cell,c:COL[(combo+i)%COL.length],t:best.t});hintA=null;$('msg').textContent=''}
+ hud();
+};
+$('hint').onclick=()=>{if(over||hintA)return;if(!hints){Ads.rewarded(()=>{hints++;hud()});return}hintA=arrows.find(a=>!a.t&&!blocked(a))||null;if(hintA)hints--;hud()};
+$('grid').onclick=()=>showGrid=!showGrid;
+$('zoom').onclick=()=>{zoom=zoom==1?Math.max(3,N/12):1;$('zoom').textContent=zoom==1?'Zoom':'Fit';resize()};
+$('retry').onclick=()=>{start();resize()};
+// sounds play only when an arrow is tapped: a bubbly double chirp, or a low thud if blocked
+let ac,quiet=false;
+function tone(from,to,delay,len,type){const t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();o.type=type;
+ o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+ v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len)}
+function sfx(ok){const A=window.AudioContext||window.webkitAudioContext;if(quiet||!A)return;ac=ac||new A();ac.resume();
+ if(ok){const u=2**(Math.min(combo,12)/12);tone(320*u,1250*u,0,.12,'sine');tone(900,1900,.07,.1,'triangle')}else{tone(190,60,0,.25,'square')}}
+$('sound').onclick=()=>{quiet=!quiet;$('sound').textContent=quiet?'Sound off':'Sound on'};
+function pop(t){const p=$('pop');p.textContent=t;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
+// level map: only completed levels and the next one are open
+$('levels').onclick=()=>{const box=$('tiles');box.textContent='';
+ for(let i=1;i<=1000;i++){const b=document.createElement('button');b.disabled=i>unlocked;b.textContent=b.disabled?'🔒 '+i:i;
+  if(i<unlocked)b.className='done';if(i==level)b.className='now';
+  b.onclick=()=>{level=i;try{localStorage.setItem('tirjot',i)}catch(_){}$('map').close();start();resize()};box.append(b)}
+ $('map').showModal();box.querySelector('.now').scrollIntoView({block:'center'})};
+$('close').onclick=()=>$('map').close();
+// ADS: Start.io (App ID 211501446) through the native StartIo plugin. In a browser no real ad plays.
+const SI=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.StartIo;
+let adBusy=false;
+if(SI)$('ad').style.display='none';
+const Ads={
+ async interstitial(done){if(!SI)return done();if(adBusy)return;adBusy=true;try{await SI.showInterstitial()}catch(_){}adBusy=false;done()},
+ async rewarded(reward){if(!SI)return reward();if(adBusy)return;adBusy=true;const board=arrows;$('msg').textContent='Loading ad...';
+  let ok=false;try{ok=(await SI.showRewarded()).rewarded}catch(_){}adBusy=false;
+  if(board!==arrows)return;$('msg').textContent=ok?'':'Ad not available. Try again.';if(ok)reward()}};
+$('revive').onclick=()=>Ads.rewarded(()=>{lives=1;over='';$('revive').hidden=true;$('msg').textContent='Keep going!';hud()});
+const advance=()=>{level=level%1000+1;try{localStorage.setItem('tirjot',level)}catch(_){}start();resize()};
+$('next').onclick=()=>{if(level%3==0)Ads.interstitial(advance);else advance()};
+onresize=resize;start();resize();requestAnimationFrame(draw);
+</script></body></html>
